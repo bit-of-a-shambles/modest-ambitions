@@ -1,0 +1,45 @@
+[
+  {
+    "date": "2026-12-19",
+    "notes": [
+      {
+        "project": "PopaDex",
+        "detail": "We started posting net worth comparisons on TikTok on 18 December. We can see which posts people watch. Once we've checked the link in our profile, we'll count how many people sign up through it. Our Instagram test hasn't started."
+      },
+      {
+        "project": "Affiliate ads",
+        "detail": "Would a brand want an alert when a new advertiser uses its name in a search ad? We're checking how affiliate managers spot this today. The ad alone can't tell us whether the advertiser is an affiliate or which keyword they bid on."
+      },
+      {
+        "project": "Card collecting",
+        "detail": "If the PopaDex test falls short, we may try German-language posts about the value of individual Pokémon cards. We'd like to see whether collectors come back for the next card before we build a collection tracker."
+      },
+      {
+        "project": "Liquidator",
+        "detail": "We're replaying past lending auctions to see what our software could have known at the time. We keep those simulations separate from trades that actually settled."
+      },
+      {
+        "project": "How we work",
+        "detail": "Our AI agents help us research ideas and check experiments. This week we caught a counting error that could have ended the TikTok test early. We fixed it and added an automatic check. Only posts published after we verify the profile link count towards the test."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-15",
+    "notes": [
+      {
+        "project": "LookupDock",
+        "detail": "We've paused work on new features. The site stays online while we see whether people looking for phone, email and IP checks find it through search."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-14",
+    "notes": [
+      {
+        "project": "Relay",
+        "detail": "We shut down the hosted service. The open-source Mac companion is still available."
+      }
+    ]
+  }
+]

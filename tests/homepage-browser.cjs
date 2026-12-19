@@ -1,7 +1,9 @@
-// Serve public-site/ locally; set NODE_PATH to an installed Playwright package.
+// By default fulfil requests from public-site/ directly, without a local server.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { resolve } = require('node:path');
+const updates = require('../docs/progress.json');
 
 (async () => {
   const browser = await chromium.launch({ headless: true, channel: 'chrome' });
@@ -26,7 +28,11 @@ const fs = require('node:fs');
       // Follow real links without reaching product accounts or Google Analytics.
       await page.route('**/*', async route => {
         const url = new URL(route.request().url());
-        if (url.origin === origin) return route.continue();
+        if (url.origin === origin) {
+          if (process.env.HOMEPAGE_TEST_ORIGIN) return route.continue();
+          const local = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
+          return route.fulfill({ path: resolve(__dirname, '../public-site', '.' + local) });
+        }
         externalRequests.push(url.href);
         if (route.request().isNavigationRequest()) {
           return route.fulfill({ contentType: 'text/html', body: '<h1>Product destination</h1>' });
@@ -37,11 +43,25 @@ const fs = require('node:fs');
       const response = await page.goto(origin);
       assert.equal(response.status(), 200);
       await page.getByRole('heading', { level: 1, name: /Modest Ambitions/ }).waitFor();
-      assert.equal(await page.locator('time').innerText(), '11 November 2026');
+      const progress = page.locator('#progress');
+      assert.equal(await progress.locator('h2 time').getAttribute('datetime'), updates[0].date);
       assert.equal(externalRequests.length, 0, 'no external requests before consent');
       if (javaScriptEnabled) {
         await page.getByRole('button', { name: 'No thanks', exact: true }).click();
       }
+
+      await page.getByRole('link', { name: 'Studio notes', exact: true }).click();
+      assert.equal(new URL(page.url()).hash, '#progress');
+      assert.deepEqual(await progress.locator(':scope > dl dd').allTextContents(), updates[0].notes.map(n => n.detail));
+      const history = progress.locator('details');
+      const archived = history.locator('dd').first();
+      assert.equal(await archived.isVisible(), false);
+      await history.locator('summary').click();
+      assert.equal(await archived.isVisible(), true);
+      assert.equal(await archived.textContent(), updates[1].notes[0].detail);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'archive fits viewport');
+      await history.locator('summary').click();
+      assert.equal(await archived.isVisible(), false);
 
       const portfolio = page.locator('#portfolio + ul');
       const lookup = portfolio.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'LookupDock', exact: true }) });
@@ -54,6 +74,7 @@ const fs = require('node:fs');
       assert.doesNotMatch(await popadex.innerText(), /Premium|support/i);
       const relay = portfolio.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'Relay', exact: true }) });
       assert.match(await relay.innerText(), /iPhone app is not publicly available/);
+      assert.match(await relay.innerText(), /Hosting ended/);
       assert.doesNotMatch(await page.locator('main').innerText(), /Reorder CSV|Shopify/i);
       assert.doesNotMatch(await popadex.innerText(), /developed and operated by/);
       assert.equal(await page.getByText('Services being tested', { exact: true }).count(), 0);
@@ -93,7 +114,7 @@ const fs = require('node:fs');
         await page.screenshot({ path: `${screenshotDir}/${name}.png`, fullPage: true });
       }
       await context.close();
-      console.log(`PASS ${name}: product availability, pending features, navigation, support and layout`);
+      console.log(`PASS ${name}: notes, archive, availability, navigation, support and layout`);
     }
   } finally {
     await browser.close();

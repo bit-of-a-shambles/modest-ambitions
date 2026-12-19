@@ -7,16 +7,53 @@ The `Deploy GitHub Pages` workflow publishes pushes to `master`; a vinext build
 or a push to `sites-origin` does not update this public domain.
 
 The homepage identifies Administrative Burden Ltd and its relationship to
-PopaDex and LookupDock. It separates live products, pending platform releases,
+PopaDex and LookupDock. It separates live products, studio notes,
 failed experiments and public goods. `/support/` is the public, no-login company
 and PopaDex contact page.
 Keep registration details aligned with `COMPANY.md`. Verify these surfaces with
 `node --test tests/company-support.test.mjs` before publication.
 
-For the homepage journey and mobile/desktop layout, serve `public-site/` locally
-and run `node tests/homepage-browser.cjs`. As with the analytics browser check,
-set `NODE_PATH` to an installed Playwright package. The test stubs analytics and
-product destinations so it does not create production events or accounts.
+For the homepage journey and mobile/desktop layout, run
+`node tests/homepage-browser.cjs` with `NODE_PATH` pointing to an installed
+Playwright package. The test reads the site files directly and stubs analytics
+and product destinations. It checks the archive with JavaScript disabled too.
+
+## Refreshing studio notes
+
+The [reviewed public copy](docs/progress.json) feeds the homepage section
+`#progress`. The newest update is visible immediately. Older dates remain
+readable under **Earlier notes**. No visitor needs an account or JavaScript.
+
+1. On each weekly review, compare the latest note with dated project evidence.
+   Record only meaningful changes, including stopped experiments and corrections.
+   If nothing changed, leave the date and copy alone.
+2. Write a short summary in your own words. Say what happened and what remains
+   uncertain. Keep private performance figures, research logs, names, contacts,
+   customer records, links and campaign details out of the source. Never copy
+   the internal dashboard or feed a raw log to the renderer. The text checks catch
+   common mistakes but cannot establish public suitability. Apply the studio's
+   humanizer review again after each edit.
+3. Prepend a dated entry in `docs/progress.json`. Use one Zürich calendar date
+   (`YYYY-MM-DD`) per update, newest first. For changes on the same date, edit
+   that entry. Use one plain-text `project` label and `detail` paragraph per
+   note. Keep previous dates. The renderer accepts only this file.
+4. Run the local checks below from this directory. Review the resulting diff.
+   An edit inside the generated area stops the refresh. Reconcile it with the
+   source before trying again.
+
+```sh
+node scripts/progress.mjs --write
+node scripts/progress.mjs --check
+node --test tests/company-support.test.mjs tests/progress.test.mjs
+node tests/homepage-browser.cjs
+git diff -- public-site/index.html docs/progress.json
+```
+
+The renderer writes only the marked area in `public-site/index.html`.
+The default command without flags checks for drift. Neither command publishes,
+pushes or schedules an update. Keep the local draft separate from the live
+site until the founder approves publication. The prior November publication
+approval was specific to that release.
 
 A clean full-stack starter running on
 [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
