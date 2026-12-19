@@ -4,23 +4,19 @@
     "notes": [
       {
         "project": "PopaDex",
-        "detail": "We started posting net worth comparisons on TikTok on 18 December. We can see which posts people watch. Once we've checked the link in our profile, we'll count how many people sign up through it. Our Instagram test hasn't started."
+        "detail": "Our first TikTok asked, \"What's a normal net worth at your age?\" We used German household data to answer it. We nearly counted that post in our sign-up test, even though nobody could click through to PopaDex. We've fixed the counter so the test starts only once the profile link works. We haven't started on Instagram yet."
       },
       {
         "project": "Affiliate ads",
-        "detail": "Would a brand want an alert when a new advertiser uses its name in a search ad? We're checking how affiliate managers spot this today. The ad alone can't tell us whether the advertiser is an affiliate or which keyword they bid on."
+        "detail": "We found Google ads that said \"Official Site\" and pointed straight to the brand's website. Google listed a different company as the advertiser. It could be an agency the brand hired. Would an affiliate manager want a heads-up the first time a new name appears?"
       },
       {
-        "project": "Card collecting",
-        "detail": "If the PopaDex test falls short, we may try German-language posts about the value of individual Pokémon cards. We'd like to see whether collectors come back for the next card before we build a collection tracker."
+        "project": "Pokémon cards",
+        "detail": "You find your old Pokémon cards, look up what they're worth and put the box away. What would bring you back a week later? If the PopaDex test falls short, we may try a series of posts in German, each about the price of one card. We'd like to see collectors come back for the next one before we build a tracker."
       },
       {
-        "project": "Liquidator",
-        "detail": "We're replaying past lending auctions to see what our software could have known at the time. We keep those simulations separate from trades that actually settled."
-      },
-      {
-        "project": "How we work",
-        "detail": "Our AI agents help us research ideas and check experiments. This week we caught a counting error that could have ended the TikTok test early. We fixed it and added an automatic check. Only posts published after we verify the profile link count towards the test."
+        "project": "Relay",
+        "detail": "We stopped building Relay, a way to manage coding agents from a phone. With T3 Code already available, we couldn't justify the opportunity cost. We'd rather spend that time finding customers for PopaDex."
       }
     ]
   },
@@ -29,7 +25,7 @@
     "notes": [
       {
         "project": "LookupDock",
-        "detail": "We've paused work on new features. The site stays online while we see whether people looking for phone, email and IP checks find it through search."
+        "detail": "Can someone searching for a way to check a spreadsheet of phone numbers find LookupDock? We've paused work on new features while we find out. The service is still live."
       }
     ]
   },
@@ -38,7 +34,7 @@
     "notes": [
       {
         "project": "Relay",
-        "detail": "We shut down the hosted service. The open-source Mac companion is still available."
+        "detail": "We switched off Relay's hosted service. The Mac companion is still available as open source."
       }
     ]
   }

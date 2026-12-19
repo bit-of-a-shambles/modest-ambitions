@@ -29,6 +29,8 @@ test("renders the studio homepage with the manual service", async () => {
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /Modest Ambitions/);
+  assert.doesNotMatch(html, /relay-server|>Relay</i);
+  assert.match(html, /LookupDock/);
   assert.match(html, /Completed-work invoice exception audit/);
   assert.match(html, /href="\/arborist-invoice-audit\/"/);
 });

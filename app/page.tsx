@@ -6,7 +6,7 @@ export default function Home() {
       </h1>
 
       <nav className="text-nav" aria-label="Primary navigation">
-        [ <a href="#about">What We Do?</a> ] [ <a href="#portfolio">Portfolio</a>{" "}
+        [ <a href="#about">About</a> ] [ <a href="#portfolio">Portfolio</a>{" "}
         ] [ <a href="#services">Services</a> ]
       </nav>
 
@@ -33,8 +33,8 @@ export default function Home() {
           <em> (personal finance software)</em> <mark>NEW</mark>
         </li>
         <li>
-          <a href="https://github.com/bit-of-a-shambles/relay-server">Relay</a>
-          <em> (mobile remote for coding agents)</em> <mark>NEW</mark>
+          <a href="https://lookupdock.com/">LookupDock</a>
+          <em> (phone, email and IP address checks)</em>
         </li>
       </ul>
 

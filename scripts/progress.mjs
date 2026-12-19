@@ -9,6 +9,9 @@ const end = '      <!-- studio notes end -->';
 const digest = text => createHash('sha256').update(text).digest('hex');
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
+// This also applies to older entries when rebuilding the archive.
+const privateResearch = /\bliquidat(?:or|ion)s?\b|lending auctions?|defi-allocator/iu;
+
 function checkFields(item, fields) {
   if (!item || Object.keys(item).sort().join(',') !== fields) {
     throw new Error(`Expected only ${fields} fields`);
@@ -16,7 +19,7 @@ function checkFields(item, fields) {
 }
 
 function publicText(value, maxLength) {
-  if (typeof value !== 'string' || !value.trim() || value.length > maxLength ||
+  if (typeof value !== 'string' || !value.trim() || value.length > maxLength || privateResearch.test(value) ||
       /[<>@\p{Cc}\p{Cf}$£€]|https?:|www\.|\/Users\/|\.env\b|\b(?:MRR|ARR|API[_ -]?KEY|PRIVATE[_ -]?KEY|SECRET|PASSWORD)\b|\d{7,}/iu.test(value)) {
     throw new Error('Review public copy. Use short plain text without private figures, links or contact details.');
   }
@@ -37,7 +40,7 @@ export function renderNotes(entries, today = new Intl.DateTimeFormat('sv-SE', { 
     previous = date;
     if (!Array.isArray(notes) || !notes.length) throw new Error('Empty progress entry');
     const time = `<time datetime="${date}">${dateFormat.format(day)}</time>`;
-    const heading = index ? time : `<h2 id="progress-title">Studio notes · ${time}</h2>`;
+    const heading = index ? time : `<h2 id="progress-title">Studio notes <span>[AI Generated]</span> · ${time}</h2>`;
     const items = notes.map(note => {
       checkFields(note, 'detail,project');
       return `          <dt>${publicText(note.project, 48)}</dt>\n          <dd>${publicText(note.detail, 500)}</dd>`;

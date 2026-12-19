@@ -22,13 +22,15 @@ and product destinations. It checks the archive with JavaScript disabled too.
 
 The [reviewed public copy](docs/progress.json) feeds the homepage section
 `#progress`. The newest update is visible immediately. Older dates remain
-readable under **Earlier notes**. No visitor needs an account or JavaScript.
+readable under **Earlier notes**. The renderer labels the whole section
+**[AI Generated]**, including the archive. No visitor needs an account or JavaScript.
 
 1. On each weekly review, compare the latest note with dated project evidence.
    Record only meaningful changes, including stopped experiments and corrections.
    If nothing changed, leave the date and copy alone.
-2. Write a short summary in your own words. Say what happened and what remains
-   uncertain. Keep private performance figures, research logs, names, contacts,
+2. Pick something a reader can learn from. Show the mistake, unexpected detail
+   or decision that changed what we did. Leave out routine status updates.
+   Keep private projects, performance figures, research logs, names, contacts,
    customer records, links and campaign details out of the source. Never copy
    the internal dashboard or feed a raw log to the renderer. The text checks catch
    common mistakes but cannot establish public suitability. Apply the studio's
@@ -52,8 +54,7 @@ git diff -- public-site/index.html docs/progress.json
 The renderer writes only the marked area in `public-site/index.html`.
 The default command without flags checks for drift. Neither command publishes,
 pushes or schedules an update. Keep the local draft separate from the live
-site until the founder approves publication. The prior November publication
-approval was specific to that release.
+site until the founder approves publication. Each approval applies to one release.
 
 A clean full-stack starter running on
 [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and

@@ -45,6 +45,8 @@ const updates = require('../docs/progress.json');
       await page.getByRole('heading', { level: 1, name: /Modest Ambitions/ }).waitFor();
       const progress = page.locator('#progress');
       assert.equal(await progress.locator('h2 time').getAttribute('datetime'), updates[0].date);
+      assert.match(await progress.locator('h2').innerText(), /Studio notes\s+\[AI Generated\]/);
+      assert(await progress.getByText('[AI Generated]', {exact:true}).isVisible());
       assert.equal(externalRequests.length, 0, 'no external requests before consent');
       if (javaScriptEnabled) {
         await page.getByRole('button', { name: 'No thanks', exact: true }).click();
@@ -59,6 +61,9 @@ const updates = require('../docs/progress.json');
       await history.locator('summary').click();
       assert.equal(await archived.isVisible(), true);
       assert.equal(await archived.textContent(), updates[1].notes[0].detail);
+      const relayNote = progress.locator('dd').filter({ hasText: /stopped building Relay/ });
+      assert.match(await relayNote.innerText(), /stopped building.*T3 Code.*opportunity cost/);
+      assert.doesNotMatch(await page.content(), /liquidat(?:or|ion)|lending auctions?|defi-allocator|control-centre\.html/i);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'archive fits viewport');
       await history.locator('summary').click();
       assert.equal(await archived.isVisible(), false);
@@ -66,15 +71,13 @@ const updates = require('../docs/progress.json');
       const portfolio = page.locator('#portfolio + ul');
       const lookup = portfolio.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'LookupDock', exact: true }) });
       assert.match(await lookup.innerText(), /Live\./);
-      assert.match(await lookup.innerText(), /Phone, email and IP checks[\s\S]*API, CSV uploads and MCP/);
+      assert.match(await lookup.innerText(), /phone numbers, email addresses and IP addresses.*CSV.*API and MCP/);
       assert.doesNotMatch(await lookup.innerText(), /free checks|no card|coming soon/i);
       const popadex = portfolio.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'PopaDex', exact: true }) });
       assert.match(await popadex.innerText(), /Live on web and iPhone/);
-      assert.match(await popadex.innerText(), /Track accounts, assets, liabilities and net worth/);
+      assert.match(await popadex.innerText(), /what you own, what you owe.*net worth.*different currencies/);
       assert.doesNotMatch(await popadex.innerText(), /Premium|support/i);
-      const relay = portfolio.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'Relay', exact: true }) });
-      assert.match(await relay.innerText(), /iPhone app is not publicly available/);
-      assert.match(await relay.innerText(), /Hosting ended/);
+      assert.doesNotMatch(await portfolio.innerHTML(), /relay/i);
       assert.doesNotMatch(await page.locator('main').innerText(), /Reorder CSV|Shopify/i);
       assert.doesNotMatch(await popadex.innerText(), /developed and operated by/);
       assert.equal(await page.getByText('Services being tested', { exact: true }).count(), 0);
@@ -84,15 +87,16 @@ const updates = require('../docs/progress.json');
       await page.getByRole('heading', { name: 'Failed experiments', exact: true }).waitFor();
       const failures = page.locator('#experiments + ul');
       for (const [label, rationale] of [
-        ['Completed-work invoice exception audit for commercial tree-care contractors', /person responsible for invoicing[\s\S]*bounced emails[\s\S]*did not establish paid demand/],
-        ['PAT register rescue for testing businesses', /software shoppers[\s\S]*Landing-page errors[\s\S]*never established a costly cleanup problem/],
-        ['Delivery payout reconciliation for restaurant accounting firms', /without validating that buyer[\s\S]*no positive replies[\s\S]*did not establish paid demand/],
-        ['Outoffer', /burdensome outreach[\s\S]*wrong customer profile[\s\S]*chance of success[\s\S]*opportunity cost/],
+        ['Unbilled tree work', /general inboxes.*billing.*bounced.*would pay/],
+        ['Cleaning up appliance testing records', /shopping for software.*Errors.*pay for a one-off cleanup/],
+        ['Restaurant delivery payouts', /changed the buyer.*Nobody wrote back to say yes/],
+        ['Outoffer', /merchants.*poor fit/],
       ]) {
-        const item = failures.getByRole('listitem').filter({ has: page.getByRole('link', { name: label, exact: true }) });
+        const item = failures.getByRole('listitem').filter({ has: page.getByText(label, {exact:true}) });
         assert.equal(await item.count(), 1, `${label} is listed under failed experiments`);
         assert.match(await item.innerText(), rationale);
       }
+      assert.equal(await failures.locator('a[href*="audits.modestambitions.studio"]').count(), 0);
 
       for (const [label, destination] of [
         ['LookupDock', 'https://lookupdock.com/'],
@@ -105,7 +109,12 @@ const updates = require('../docs/progress.json');
       await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Support & contact', exact: true }).click();
       await page.getByRole('heading', { name: 'Support & contact', exact: true }).waitFor();
       assert.equal(await page.getByRole('link', { name: 'support@popadex.com', exact: true }).getAttribute('href'), 'mailto:support@popadex.com');
-      await page.goBack();
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'support fits viewport');
+      const domains = await page.goto(origin + '/outbound-email/');
+      assert.equal(domains.status(), 200);
+      assert.match(await page.locator('main').innerText(), /modestambitions\.co.*modestambitions\.studio.*Reply "no"/s);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'email domains fit viewport');
+      await page.goto(origin);
 
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'page fits viewport');
       assert.deepEqual(errors, [], 'no browser JavaScript errors');
