@@ -40,8 +40,13 @@ const updates = require('../docs/progress.json');
         return route.fulfill({ contentType: 'application/javascript', body: '' });
       });
 
+      const checkRegisterDetails = async () => {
+        assert.match(await page.locator('main').innerText(), /Companies House number 17363389/);
+        assert.equal(await page.locator('a[href*="company-information.service.gov.uk"], a[href*="companieshouse.gov.uk"]').count(), 0);
+      };
       const response = await page.goto(origin);
       assert.equal(response.status(), 200);
+      await checkRegisterDetails();
       await page.getByRole('heading', { level: 1, name: /Modest Ambitions/ }).waitFor();
       const progress = page.locator('#progress');
       assert.equal(await progress.locator('h2 time').getAttribute('datetime'), updates[0].date);
@@ -108,10 +113,12 @@ const updates = require('../docs/progress.json');
       }
       await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Support & contact', exact: true }).click();
       await page.getByRole('heading', { name: 'Support & contact', exact: true }).waitFor();
+      await checkRegisterDetails();
       assert.equal(await page.getByRole('link', { name: 'support@popadex.com', exact: true }).getAttribute('href'), 'mailto:support@popadex.com');
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'support fits viewport');
       const domains = await page.goto(origin + '/outbound-email/');
       assert.equal(domains.status(), 200);
+      await checkRegisterDetails();
       assert.match(await page.locator('main').innerText(), /modestambitions\.co.*modestambitions\.studio.*Reply "no"/s);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'email domains fit viewport');
       await page.goto(origin);

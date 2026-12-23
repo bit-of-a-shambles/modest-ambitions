@@ -13,7 +13,7 @@ must match this file exactly.
 | Status | Active |
 | Incorporated | 27 July 2026 |
 | Registered office | 71-75 Shelton Street, Covent Garden, London, WC2H 9JQ, United Kingdom |
-| Public record | https://find-and-update.company-information.service.gov.uk/company/17363389 |
+| Register | Companies House |
 | Contact | hello@modestambitions.studio |
 | Apple enrollment / company support | hello@modestambitions.co |
 | PopaDex support | support@popadex.com |

@@ -160,15 +160,8 @@ export default async function ArboristInvoiceAudit({
       <section className="founder">
         <h2>Who you are buying from</h2>
         <p>
-          I am Duarte. I run Modest Ambitions, a one-person studio trading as
-          Administrative Burden Ltd, registered in England and Wales at 71-75
-          Shelton Street, London WC2H 9JQ. The company number is{" "}
-          <a href="https://find-and-update.company-information.service.gov.uk/company/17363389">
-            17363389
-          </a>
-          , and you can check it on the public register before you send me
-          anything. The audit is done by me, and the reply to your email comes
-          from me.
+          I am Duarte. I run Modest Ambitions, a one-person studio.
+          I do the audit and reply to your email myself.
         </p>
         <p>
           This audit is new, and I am not going to pretend otherwise. There are
@@ -260,11 +253,9 @@ export default async function ArboristInvoiceAudit({
       <footer>
         <em>
           Modest Ambitions is a trading name of Administrative Burden Ltd,
-          registered in England and Wales, company number{" "}
-          <a href="https://find-and-update.company-information.service.gov.uk/company/17363389">
-            17363389
-          </a>
-          , at 71-75 Shelton Street, Covent Garden, London WC2H 9JQ.
+          registered in England and Wales (Companies House number 17363389).
+          Our registered office is 71-75 Shelton Street, Covent Garden,
+          London WC2H 9JQ.
         </em>
         <br />
         Copyright © 2026 Administrative Burden Ltd

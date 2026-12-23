@@ -62,9 +62,8 @@ test("states an unconditional refund next to the price", async () => {
   const html = await response.text();
   assert.match(html, /100% money-back guarantee/i);
   assert.match(html, /Illustrative layout using invented jobs/i);
-  // The registration number is checkable proof for a stranger being asked for
-  // money, and it is the one trust signal on the page that is not self-asserted.
-  assert.match(html, /17363389/);
+  assert.match(html, /Companies House number 17363389/);
+  assert.doesNotMatch(html, /company-information\.service\.gov\.uk|companieshouse\.gov\.uk/i);
 });
 
 test("shows one currency, and the same one, everywhere on the page", async () => {
