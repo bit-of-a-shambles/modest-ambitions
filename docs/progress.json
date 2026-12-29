@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-28",
+    "notes": [
+      {
+        "project": "PopaDex",
+        "detail": "Our first Instagram Reel went up on 22 December. We posted the same video about moving out on TikTok, an hour before we verified the link in our TikTok profile. The link might have worked earlier, but we couldn't tell. We started the sign-up test with the next post."
+      },
+      {
+        "project": "Discord apps",
+        "detail": "We stopped our weekly scan of Discord's App Directory on 21 December. One app showed no paid option in the directory, yet its own website offered a monthly Pro plan. Another week of counting installs wouldn't tell us whether anyone had paid for Pro."
+      }
+    ]
+  },
+  {
     "date": "2026-12-19",
     "notes": [
       {

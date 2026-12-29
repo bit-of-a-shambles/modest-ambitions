@@ -12,10 +12,17 @@ const render = values => renderNotes(values, '2026-12-19');
 test('checked-in public notes follow the reviewed source and work as static HTML', () => {
   assert.equal(updateHome(home, renderNotes(entries)), home);
   assert.match(home, /href="#progress">Studio notes/);
-  assert.match(home, /<h2 id="progress-title">Studio notes <span>\[AI Generated\]<\/span>/);
+  assert.match(home, /Studio notes <span>\[AI Generated\]<\/span>/);
+  assert.match(home, /href="#progress" aria-controls="progress" aria-expanded="false"/);
+  assert.match(home, /href="#studio-notes" aria-controls="progress" aria-expanded="true"/);
   assert.equal(home.match(/<section id="progress"/g).length, 1);
-  assert.match(home, /<summary>Earlier notes<\/summary>/);
-  assert.doesNotMatch(renderNotes(entries), /<script|<iframe|href=|data:|\/private\/|Snov|Marcode/i);
+  const timeline = renderNotes(entries);
+  assert.doesNotMatch(timeline, /<script|<iframe|data:|\/private\/|Snov|Marcode/i);
+  const ids = [...timeline.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  const targets = new Set(ids.map(id => '#' + id));
+  assert.equal(targets.size, ids.length);
+  for (const [, href] of timeline.matchAll(/href="([^"]*)"/g)) assert.ok(targets.has(href), href);
+  assert.deepEqual([...timeline.matchAll(/<time datetime="([^"]+)"/g)].map(m => m[1]), entries.map(e => e.date));
 });
 
 test('the December notes distinguish tests and research from product launches', () => {
@@ -41,17 +48,47 @@ test('private research stays out of public files and the notes archive', () => {
   }
 });
 
-test('the update is bounded and idempotent with an archive only when needed', () => {
+test('a calendar week runs from Monday to Sunday even across a year boundary', () => {
+  const dates = ['2027-01-04', '2027-01-03', '2027-01-01', '2026-12-28', '2026-12-27'];
+  const timeline = renderNotes(dates.map(date => ({ ...entry, date })), dates[0]);
+  const weeks = [...timeline.matchAll(/<article id="week-([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.deepEqual(weeks.map(([, date, html]) => [date, ...[...html.matchAll(/<time datetime="([^"]+)"/g)].map(m => m[1])]), [
+    ['2027-01-04', '2027-01-04'],
+    ['2026-12-28', '2027-01-03', '2027-01-01', '2026-12-28'],
+    ['2026-12-21', '2026-12-27'],
+  ]);
+  const index = timeline.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.equal(index.match(/A &amp; B/g).length, 3, 'each project appears once per week in the index');
+  assert.match(weeks[1][2], /href="#week-2027-01-04"[^>]*>Newer/);
+  assert.match(weeks[1][2], /href="#week-2026-12-21"[^>]*>Older/);
+});
+
+test('prepending a week preserves earlier links and skips weeks without updates', () => {
   const initial = updateHome(base, render([entry]));
   assert.match(initial, /A &amp; B/);
-  assert.doesNotMatch(initial, /<details>/);
-  assert.match(initial, /\[AI Generated\]/);
+  assert.match(initial, /id="progress-2026-12-19"/);
+  assert.doesNotMatch(initial, /Newer|Older|All weeks/);
+  assert.match(initial, /1 week\b/);
   assert.equal(updateHome(initial, render([entry])), initial);
-  const next = updateHome(initial, render([entry, { ...entry, date: '2026-12-18' }]));
+  const january = { date: '2027-01-01', notes: [{ project: 'A', detail: 'Another update.' }] };
+  const next = updateHome(initial, renderNotes([january, entry], january.date));
   assert.ok(next.startsWith('Header\n      <!-- studio notes begin -->'));
   assert.ok(next.endsWith('      <!-- studio notes end -->\nFooter'));
-  assert.match(next, /19 December 2026[\s\S]*<details>[\s\S]*18 December 2026/);
+  assert.match(next, /id="progress-2027-01-01"[\s\S]*Another update\.[\s\S]*id="progress-2026-12-19"[\s\S]*Public text\./);
+  assert.match(next, /href="#week-2026-12-14"[^>]*>Older/);
+  assert.match(next, /href="#week-2026-12-28"[^>]*>Newer/);
+  assert.doesNotMatch(next, /week-2026-12-21/);
+  assert.match(next, /2 weeks/);
   assert.equal(next.match(/\[AI Generated\]/g).length, 1);
+});
+
+test('a refresh accepts corrections but refuses to erase an existing date', () => {
+  const older = { ...entry, date: '2026-12-18' };
+  const initial = updateHome(base, render([entry, older]));
+  const corrected = { ...entry, notes: [{ project: 'A & B', detail: 'Correction.' }] };
+  assert.match(updateHome(initial, render([corrected, older])), /Correction\./);
+  assert.throws(() => updateHome(initial, render([entry])), /2026-12-18/);
+  assert.throws(() => updateHome(initial, render([older])), /2026-12-19/);
 });
 
 test('missing or duplicate markers and hand-edited notes fail closed', () => {

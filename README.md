@@ -16,14 +16,20 @@ Keep registration details aligned with `COMPANY.md`. Verify these surfaces with
 For the homepage journey and mobile/desktop layout, run
 `node tests/homepage-browser.cjs` with `NODE_PATH` pointing to an installed
 Playwright package. The test reads the site files directly and stubs analytics
-and product destinations. It checks the archive with JavaScript disabled too.
+and product destinations. It also checks the timeline with JavaScript disabled.
 
 ## Refreshing studio notes
 
 The [reviewed public copy](docs/progress.json) feeds the homepage section
-`#progress`. The newest update is visible immediately. Older dates remain
-readable under **Earlier notes**. The renderer labels the whole section
-**[AI Generated]**, including the archive. No visitor needs an account or JavaScript.
+`#progress`. The homepage starts with the notes closed. Open **Studio notes**
+to read the latest week. **Older** and **Newer** skip weeks without updates.
+**All weeks** lists the dates and projects. **Close notes** folds the archive
+back into one row. The **[AI Generated]** label stays visible.
+
+Each week runs Monday through Sunday in Zürich. Use the Monday for a week
+link such as `#week-2026-12-14`. Links to individual dates such as
+`#progress-2026-12-19` open the same week and highlight the selected day.
+Both work without JavaScript or an account.
 
 1. On each weekly review, compare the latest note with dated project evidence.
    Record only meaningful changes, including stopped experiments and corrections.
@@ -38,7 +44,8 @@ readable under **Earlier notes**. The renderer labels the whole section
 3. Prepend a dated entry in `docs/progress.json`. Use one Zürich calendar date
    (`YYYY-MM-DD`) per update, newest first. For changes on the same date, edit
    that entry. Use one plain-text `project` label and `detail` paragraph per
-   note. Keep previous dates. The renderer accepts only this file.
+   note. The renderer refuses to drop a date already on the homepage. If a
+   date is missing, restore it in the source before regenerating.
 4. Run the local checks below from this directory. Review the resulting diff.
    An edit inside the generated area stops the refresh. Reconcile it with the
    source before trying again.

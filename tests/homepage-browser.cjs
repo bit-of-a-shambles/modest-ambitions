@@ -48,30 +48,88 @@ const updates = require('../docs/progress.json');
       assert.equal(response.status(), 200);
       await checkRegisterDetails();
       await page.getByRole('heading', { level: 1, name: /Modest Ambitions/ }).waitFor();
+      const archive = page.locator('#studio-notes');
+      const summary = archive.locator('.notes-bar');
+      const browse = summary.getByRole('link', { name: /^Browse/ });
+      const close = summary.getByRole('link', { name: 'Close notes' });
       const progress = page.locator('#progress');
-      assert.equal(await progress.locator('h2 time').getAttribute('datetime'), updates[0].date);
-      assert.match(await progress.locator('h2').innerText(), /Studio notes\s+\[AI Generated\]/);
-      assert(await progress.getByText('[AI Generated]', {exact:true}).isVisible());
+      const active = progress.locator('article:visible');
+      const index = progress.getByRole('navigation', { name: 'All weeks' });
+      const weeks = await progress.locator('article').evaluateAll(items => items.map(el => '#' + el.id));
+      const checkWeek = async (number) => {
+        await progress.locator(weeks[number]).waitFor({ state: 'visible', timeout: 3000 });
+        assert(await close.isVisible());
+        assert.equal(await active.count(), 1);
+        assert.equal('#' + await active.getAttribute('id'), weeks[number]);
+        assert.equal(await active.locator('h3 a').getAttribute('href'), weeks[number]);
+        assert(await index.isHidden());
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'weekly notes fit viewport');
+      };
+      assert.match(await summary.innerText(), /Studio notes\s+\[AI Generated\]/);
+      assert(await summary.getByText('[AI Generated]', {exact:true}).isVisible());
+      assert.match(await summary.innerText(), new RegExp(weeks.length + ' weeks'));
+      assert(await progress.isHidden());
+      assert((await archive.boundingBox()).height <= 48, 'the closed archive fits one line');
+      assert.equal(await progress.locator('time').first().getAttribute('datetime'), updates[0].date);
       assert.equal(externalRequests.length, 0, 'no external requests before consent');
       if (javaScriptEnabled) {
         await page.getByRole('button', { name: 'No thanks', exact: true }).click();
       }
 
+      await browse.focus();
+      await page.keyboard.press('Enter');
+      await checkWeek(0);
+      await close.focus();
+      await page.keyboard.press('Enter');
+      await progress.waitFor({ state: 'hidden' });
       await page.getByRole('link', { name: 'Studio notes', exact: true }).click();
       assert.equal(new URL(page.url()).hash, '#progress');
-      assert.deepEqual(await progress.locator(':scope > dl dd').allTextContents(), updates[0].notes.map(n => n.detail));
-      const history = progress.locator('details');
-      const archived = history.locator('dd').first();
-      assert.equal(await archived.isVisible(), false);
-      await history.locator('summary').click();
-      assert.equal(await archived.isVisible(), true);
-      assert.equal(await archived.textContent(), updates[1].notes[0].detail);
+      await checkWeek(0);
+      await active.getByRole('link', { name: /^Older/ }).click();
+      await checkWeek(1);
+      await active.getByRole('link', { name: /^Newer/ }).click();
+      await checkWeek(0);
+      await active.getByRole('link', { name: 'All weeks' }).click();
+      assert.equal(await active.count(), 0);
+      assert.deepEqual(await index.locator('a').evaluateAll(links => links.map(a => a.hash)), weeks);
+      assert(await index.locator('a[href="#week-2026-12-14"]').getByText(/LookupDock/).isVisible());
+      await index.locator('a').last().click();
+      await checkWeek(weeks.length - 1);
+      await page.reload();
+      await checkWeek(weeks.length - 1);
+      assert.equal(new URL(page.url()).hash, weeks.at(-1));
+      for (const { date, notes } of updates) {
+        const item = progress.locator('#progress-' + date);
+        assert.equal(await item.locator('h4 a').getAttribute('href'), '#progress-' + date);
+        assert.deepEqual(await item.locator('dt').allTextContents(), notes.map(n => n.project));
+        assert.deepEqual(await item.locator('dd').allTextContents(), notes.map(n => n.detail));
+      }
       const relayNote = progress.locator('dd').filter({ hasText: /stopped building Relay/ });
       assert.match(await relayNote.innerText(), /stopped building.*T3 Code.*opportunity cost/);
       assert.doesNotMatch(await page.content(), /liquidat(?:or|ion)|lending auctions?|defi-allocator|control-centre\.html/i);
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'archive fits viewport');
-      await history.locator('summary').click();
-      assert.equal(await archived.isVisible(), false);
+
+      // A bookmarked date must reveal the right week, even on a fresh visit without scripts.
+      await page.goto(origin + '/#progress-2026-12-15');
+      await page.reload();
+      await checkWeek(weeks.indexOf('#week-2026-12-14'));
+      const saved = page.locator('#progress-2026-12-15');
+      assert(await saved.evaluate(el => el.matches(':target')));
+      assert.deepEqual(await active.locator('time').evaluateAll(items => items.map(t => t.dateTime)),
+        updates.map(item => item.date).filter(date => date >= '2026-12-14' && date <= '2026-12-20'));
+      const heading = await saved.locator('h4').boundingBox();
+      const controls = await active.locator('header').boundingBox();
+      assert(heading.y >= controls.y + controls.height - 1 && heading.y < 900, 'date is clear of the week controls');
+      await close.click();
+      assert(await progress.isHidden());
+      assert((await summary.boundingBox()).y >= 0, 'closing returns to the archive row');
+      await page.goBack();
+      await checkWeek(weeks.indexOf('#week-2026-12-14'));
+      assert(await saved.evaluate(el => el.matches(':target')));
+      await active.getByRole('link', { name: 'All weeks' }).click();
+      await index.locator('a').first().click();
+      await checkWeek(0);
+      await close.click();
+      assert(await progress.isHidden());
 
       const portfolio = page.locator('#portfolio + ul');
       const lookup = portfolio.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'LookupDock', exact: true }) });
@@ -130,7 +188,7 @@ const updates = require('../docs/progress.json');
         await page.screenshot({ path: `${screenshotDir}/${name}.png`, fullPage: true });
       }
       await context.close();
-      console.log(`PASS ${name}: notes, archive, availability, navigation, support and layout`);
+      console.log(`PASS ${name}: weekly archive, permanent links, availability, navigation, support and layout`);
     }
   } finally {
     await browser.close();
