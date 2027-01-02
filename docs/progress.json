@@ -1,5 +1,39 @@
 [
   {
+    "date": "2027-01-02",
+    "notes": [
+      {
+        "project": "Talassica",
+        "detail": "We launched Talassica with a live Nazaré wave forecast and an open benchmark, and caught two quiet data bugs while scoring it. Our buoy archive was an hour late all summer because the site answered in Lisbon time and we read it as UTC. Every model shared the shift, so the rankings looked fine until we checked a second copy. We also split a two-week test by observation date instead of issue date, so early January forecasts overlapped December training."
+      },
+      {
+        "project": "Berth to Berth",
+        "detail": "Both our Mumbai and Manila sample routes flagged a possible coastline crossing near Rotterdam. Checking the map outline showed why: the coarse land shape puts Rotterdam's own port position on land. Because coarse data can't tell a missing waterway from a real hazard, we kept the warning beside the export button and inside the Excel sheet instead of hiding it. Editing a port or speed now clears old export links until you recalculate."
+      },
+      {
+        "project": "PopaDex",
+        "detail": "People who cancelled kept mentioning trouble connecting their bank. We moved the bank check ahead of the payment screen on web and iPhone so you find out whether your bank is supported before paying. We also added a browser-only multi-currency preview on the website, so visitors can try it before signing up."
+      }
+    ]
+  },
+  {
+    "date": "2027-01-01",
+    "notes": [
+      {
+        "project": "Berth to Berth",
+        "detail": "In a test of our route planner, we typed \"New Mangalore\" over \"Mumbai\". That left Mumbai's port code next to the new name, so the planner refused to calculate the route. Now typing over the name clears the old code too."
+      },
+      {
+        "project": "PopaDex",
+        "detail": "A screenshot of the age comparison can give away your exact net worth. We added \"Save picture\" so you can share where your household stands. The code that draws the picture never gets the amount."
+      },
+      {
+        "project": "Popper",
+        "detail": "We listed Popper under \"Failed experiments\" in August. Our December maintenance check showed that the live preview needed another round of updates. We took it offline on 31 December."
+      }
+    ]
+  },
+  {
     "date": "2026-12-28",
     "notes": [
       {
